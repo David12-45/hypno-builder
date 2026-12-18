@@ -1,0 +1,20 @@
+# Local generated sessions (kept private on local machine)
+sessions/
+
+# Audio outputs
+*.wav
+*.pcm
+*.mp3
+
+# Python & environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+desktop.ini
