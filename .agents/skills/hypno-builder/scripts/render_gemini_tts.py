@@ -60,28 +60,6 @@ TAG_EXTRA_SEC = {
     "<yawn>": 2.0,
 }
 
-# Stylistic linter: prohibited coaching/esoteric clichés in Russian hypnosis scripts
-STOP_LIST_PATTERNS = [
-    r"\bпроработк\w*",
-    r"\bтрансформаци\w*",
-    r"\bвибраци\w*",
-    r"\bнов\w+\s+уров(?:ен|н)\w*",
-    r"\bвнутренн\w+\s+ресурс\w*",
-    r"\bподсознательн\w+\s+программ\w*",
-    r"\bинсайт\w*",
-    r"\bквантов\w*",
-    r"\bисцелени\w+\s+травм\w*",
-    r"\bэнергетическ\w+\s+поток\w*",
-]
-
-# Stylistic linter: session-wide quotas for overused English-to-Russian calques
-CALQUE_QUOTAS: list[tuple[str, str, int]] = [
-    ("по мере того как", r"\bпо\s+мере\s+того\s+как\b", 2),
-    ("позвольте / позволяя / позволить", r"\b(?:позвольт\w*|позволяя|позволить)\b", 4),
-    ("прямо сейчас", r"\bпрямо\s+сейчас\b", 2),
-    ("вы можете просто", r"\bвы\s+можете\s+просто\b", 2),
-]
-
 
 def validate_manifest(manifest: dict[str, Any]) -> tuple[list[str], list[str], dict[str, float]]:
     """Validate manifest structure, Gemini TTS hygiene, and estimate duration."""
@@ -99,7 +77,6 @@ def validate_manifest(manifest: dict[str, Any]) -> tuple[list[str], list[str], d
     total_words = 0
     total_speech_sec = 0.0
     total_pause_sec = 0.0
-    calque_counts: dict[str, int] = {label: 0 for label, _, _ in CALQUE_QUOTAS}
 
     for idx, turn in enumerate(turns, start=1):
         tid = turn.get("id", idx)
@@ -150,19 +127,6 @@ def validate_manifest(manifest: dict[str, Any]) -> tuple[list[str], list[str], d
 
         # Word count & duration estimation
         clean_text = re.sub(r"<[^>]+>", " ", text)
-
-        # Stylistic linter: Stop-list clichés check per turn
-        for pattern in STOP_LIST_PATTERNS:
-            matches = re.findall(pattern, clean_text, re.I)
-            if matches:
-                warnings.append(
-                    f"Turn {tid}: stop-list cliché detected ({matches}) — replace with natural Russian imagery."
-                )
-
-        # Stylistic linter: accumulate English-calque counts across session
-        for label, pattern, _ in CALQUE_QUOTAS:
-            calque_counts[label] += len(re.findall(pattern, clean_text, re.I))
-
         words = re.findall(r"[А-Яа-яЁёA-Za-z]+(?:-[А-Яа-яЁёA-Za-z]+)*", clean_text)
         word_count = len(words)
         total_words += word_count
@@ -176,14 +140,6 @@ def validate_manifest(manifest: dict[str, Any]) -> tuple[list[str], list[str], d
         inline_extra = sum(TAG_EXTRA_SEC.get(t.lower(), 0.0) for t in found_tags)
         total_speech_sec += (word_count / wpm) * 60.0 + inline_extra
         total_pause_sec += float(pause_after)
-
-    # Stylistic linter: report exceeded calque quotas across the session
-    for label, _, max_allowed in CALQUE_QUOTAS:
-        count = calque_counts[label]
-        if count > max_allowed:
-            warnings.append(
-                f"Session style: calque '{label}' used {count} times (recommended max {max_allowed}) — vary Russian phrasing."
-            )
 
     stats = {
         "turns": float(len(turns)),
