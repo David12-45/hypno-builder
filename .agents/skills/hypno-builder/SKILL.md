@@ -40,6 +40,7 @@ description: >-
 * Модули ядра и прогрессия в будущее → [core-techniques-matrix.md](./references/core-techniques-matrix.md)
 * Плейбук рефрейминга Uncommon Knowledge (метод веерного посева, эмоциональный клей, эффект резинки, база из 81 кейса) → [reframing-playbook.md](./references/reframing-playbook.md)
 * Независимая библиотека мировых притч и метафор (ACT, Эриксон, Пезешкиан, дзен, даосизм, суфизм — отдельно от Uncommon Knowledge) → [world-metaphors-library.md](./references/world-metaphors-library.md)
+* Научно-клиническая база и доказанные сенсорные образы (мета-анализы, фМРТ, РКИ по боли, сну, тревоге, ПТСР, СРК) → [clinical-evidence-guide.md](./references/clinical-evidence-guide.md)
 * Русский эриксоновский язык и ритм → [ericksonian-language.md](./references/ericksonian-language.md)
 
 Напишите сеанс строго по 6 этапам (**никаких «консервированных» шаблонных индукций** — каждый этап тематически связан с запросом):

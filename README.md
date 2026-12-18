@@ -32,6 +32,7 @@ git clone https://github.com/David12-45/hypno-builder.git
 │   ├── core-techniques-matrix.md         # Матрица модулей ядра (Rewind, критик, белый туман, прогрессия, выход/сон)
 │   ├── reframing-playbook.md             # Плейбук рефрейминга (метод веерного посева, эмоциональный клей, эффект резинки)
 │   ├── world-metaphors-library.md        # Независимая библиотека мировых притч (ACT, Эриксон, Пезешкиан, дзен, суфизм)
+│   ├── clinical-evidence-guide.md        # Клиническая доказательная база (мета-анализы, фМРТ, РКИ, сенсорные протоколы)
 │   ├── ericksonian-language.md           # Русский эриксоновский язык, скрытые команды и фонетика под TTS
 │   └── safety-and-tts-rules.md           # Красные линии безопасности и спецификация Gemini 3.8 TTS
 ├── resources/
