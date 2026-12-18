@@ -60,16 +60,30 @@ TAG_EXTRA_SEC = {
     "<yawn>": 2.0,
 }
 
+STAGE_RECOMMENDED_SHARE: dict[str, tuple[float, float]] = {
+    "pre_talk": (15.0, 20.0),
+    "induction": (10.0, 15.0),
+    "deepening": (10.0, 15.0),
+    "core": (35.0, 40.0),
+    "future_pacing": (15.0, 20.0),
+    "emergence": (5.0, 10.0),
+    "sleep_fade": (10.0, 25.0),
+}
 
-def validate_manifest(manifest: dict[str, Any]) -> tuple[list[str], list[str], dict[str, float]]:
-    """Validate manifest structure, Gemini TTS hygiene, and estimate duration."""
+NEGATIVE_CMD_RE = re.compile(r"\bне\s+([а-яё]+(?:йте|ите|ьте)(?:сь)?)\b", re.I)
+ABSOLUTE_WORD_RE = re.compile(r"\b(всегда|никогда|навсегда|навеки)\b", re.I)
+
+
+def validate_manifest(manifest: dict[str, Any]) -> tuple[list[str], list[str], list[str], dict[str, Any]]:
+    """Validate manifest structure, Gemini TTS hygiene, stage balance, and semantic notes."""
     errors: list[str] = []
     warnings: list[str] = []
+    notes: list[str] = []
 
     turns = manifest.get("turns")
     if not isinstance(turns, list) or not turns:
         errors.append("Manifest must contain a non-empty 'turns' list.")
-        return errors, warnings, {}
+        return errors, warnings, notes, {}
 
     if not manifest.get("voice"):
         warnings.append("Missing top-level 'voice'; defaulting to 'Sulafat'.")
@@ -77,6 +91,7 @@ def validate_manifest(manifest: dict[str, Any]) -> tuple[list[str], list[str], d
     total_words = 0
     total_speech_sec = 0.0
     total_pause_sec = 0.0
+    by_stage: dict[str, dict[str, float]] = {}
 
     for idx, turn in enumerate(turns, start=1):
         tid = turn.get("id", idx)
@@ -138,17 +153,47 @@ def validate_manifest(manifest: dict[str, Any]) -> tuple[list[str], list[str], d
 
         wpm = STAGE_WPM.get(stage, 95.0)
         inline_extra = sum(TAG_EXTRA_SEC.get(t.lower(), 0.0) for t in found_tags)
-        total_speech_sec += (word_count / wpm) * 60.0 + inline_extra
-        total_pause_sec += float(pause_after)
+        turn_speech_sec = (word_count / wpm) * 60.0 + inline_extra
+        turn_pause_sec = float(pause_after)
+        total_speech_sec += turn_speech_sec
+        total_pause_sec += turn_pause_sec
 
-    stats = {
+        st_entry = by_stage.setdefault(stage, {"words": 0.0, "speech_sec": 0.0, "pause_sec": 0.0, "total_sec": 0.0})
+        st_entry["words"] += word_count
+        st_entry["speech_sec"] += turn_speech_sec
+        st_entry["pause_sec"] += turn_pause_sec
+        st_entry["total_sec"] += turn_speech_sec + turn_pause_sec
+
+        # Semantic NOTE checks (informational only; do not fail validation)
+        if stage != "pre_talk":
+            for neg_verb in NEGATIVE_CMD_RE.findall(clean_text):
+                notes.append(
+                    f"Turn {tid} ({stage}): negative command 'не {neg_verb}' — consider positive phrasing."
+                )
+        if stage in {"core", "future_pacing", "emergence"}:
+            for abs_word in ABSOLUTE_WORD_RE.findall(clean_text):
+                notes.append(
+                    f"Turn {tid} ({stage}): absolute word '{abs_word}' — check that it is not an anti-affirmation promise."
+                )
+
+    total_sec = total_speech_sec + total_pause_sec
+    target_min = manifest.get("target_duration_min")
+    if isinstance(target_min, (int, float)) and target_min > 0:
+        total_min = total_sec / 60.0
+        if abs(total_min - float(target_min)) / float(target_min) > 0.15:
+            warnings.append(
+                f"Estimated duration {total_min:.1f} min differs from target_duration_min ({target_min} min) by >15%."
+            )
+
+    stats: dict[str, Any] = {
         "turns": float(len(turns)),
         "words": float(total_words),
         "speech_sec": total_speech_sec,
         "pause_sec": total_pause_sec,
-        "total_sec": total_speech_sec + total_pause_sec,
+        "total_sec": total_sec,
+        "by_stage": by_stage,
     }
-    return errors, warnings, stats
+    return errors, warnings, notes, stats
 
 
 def make_silence_pcm(seconds: float) -> bytes:
@@ -276,6 +321,12 @@ def render_session(manifest: dict[str, Any], out_path: Path, voice_override: str
 
 
 def main() -> int:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
     parser = argparse.ArgumentParser(description="Validate and render HypnoBuilder manifests with Gemini 3.8 TTS.")
     parser.add_argument("manifest", nargs="?", help="Path to tts_manifest.json")
     parser.add_argument("--out", help="Output WAV path (default: <manifest_dir>/session.wav)")
@@ -299,7 +350,7 @@ def main() -> int:
     with manifest_path.open("r", encoding="utf-8") as f:
         manifest = json.load(f)
 
-    errors, warnings, stats = validate_manifest(manifest)
+    errors, warnings, notes, stats = validate_manifest(manifest)
 
     if stats:
         print(
@@ -307,7 +358,26 @@ def main() -> int:
             f"speech ~{stats['speech_sec']/60:.1f} min + pauses {stats['pause_sec']/60:.1f} min "
             f"= TOTAL ~{stats['total_sec']/60:.1f} min"
         )
+        by_stage: dict[str, dict[str, float]] = stats.get("by_stage", {})
+        total_words_all = stats.get("words", 0.0)
+        if by_stage and total_words_all > 0:
+            print("stage          | words |  min | share% | recommended | status")
+            print("---------------+-------+------+--------+-------------+-------")
+            for st_name, st_data in by_stage.items():
+                st_words = int(st_data["words"])
+                st_min = st_data["total_sec"] / 60.0
+                share = (st_data["words"] / total_words_all) * 100.0
+                rec = STAGE_RECOMMENDED_SHARE.get(st_name)
+                if rec:
+                    rec_str = f"{int(rec[0])}-{int(rec[1])}%"
+                    flag = "OK" if rec[0] <= share <= rec[1] else "!!"
+                else:
+                    rec_str = "-"
+                    flag = "OK"
+                print(f"{st_name:<14} | {st_words:5d} | {st_min:4.1f} | {share:5.1f}% | {rec_str:<11} | {flag}")
 
+    for n in notes:
+        print(f"NOTE: {n}")
     for w in warnings:
         print(f"WARNING: {w}")
     for e in errors:

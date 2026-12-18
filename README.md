@@ -27,6 +27,8 @@ git clone https://github.com/David12-45/hypno-builder.git
 .agents/skills/hypno-builder/
 ├── SKILL.md                              # Главный пошаговый алгоритм (Safety Gate → Бриф → 6 этапов → Экспорт)
 ├── references/
+│   ├── session-router.md                 # Таблица выбора техник по запросу, лимиты и бюджет слов по этапам
+│   ├── style-reference.md                # Эталон одобренного «домашнего» стиля и ритма сеансов
 │   ├── human-givens-apet.md              # REM-состояние, модель APET, 9 потребностей, RIGAAR, анти-аффирмации
 │   ├── inductions-and-deepeners.md       # Конструктор Пре-тока, тематические индукции, углубление и ресурсирование
 │   ├── core-techniques-matrix.md         # Матрица модулей ядра (Rewind, критик, белый туман, прогрессия, выход/сон)
@@ -37,9 +39,10 @@ git clone https://github.com/David12-45/hypno-builder.git
 │   ├── ericksonian-language.md           # Русский эриксоновский язык, скрытые команды и фонетика под TTS
 │   └── safety-and-tts-rules.md           # Красные линии безопасности и спецификация Gemini 3.8 TTS
 ├── resources/
-│   └── session-brief-template.md         # Шаблон Шага 0 (диагностический бриф сеанса)
+│   └── session-brief-template.md         # Шаблон Шага 0 (бриф, дуга, мир клиента, бюджет слов и проверка журнала)
 └── scripts/
-    └── render_gemini_tts.py              # Валидатор манифеста (--dry-run) и рендерер 24 kHz WAV с точными паузами
+    ├── build_manifest.py                 # Конвертер script.md → tts_manifest.json + извлечение скрытых команд
+    └── render_gemini_tts.py              # Валидатор (--dry-run: таблица этапов + смысловые NOTE) и рендерер 24 kHz WAV
 ```
 
 ---
@@ -54,12 +57,19 @@ git clone https://github.com/David12-45/hypno-builder.git
    * `script.md` — читаемый сценарий (проза Пре-тока + ритмика транса + выделенные скрытые команды + `[Пауза 10–30 сек]`).
    * `tts_manifest.json` — чистый дословный JSON-манифест с `speech_metadata.style` по этапам, inline-тегами (`<short pause>`, `<long pause>`, `<breath>`, `<sigh>`) и точными паузами тишины `pause_after_sec`.
 
-2. **Проверка манифеста (офлайн, без вызова API):**
+2. **Сборка манифеста из `script.md` (один источник правды):**
+   ```bash
+   python .agents/skills/hypno-builder/scripts/build_manifest.py sessions/<slug>/script.md
+   # При повторной сборке после правок script.md:
+   python .agents/skills/hypno-builder/scripts/build_manifest.py sessions/<slug>/script.md --force
+   ```
+
+3. **Проверка манифеста (офлайн, без вызова API — таблица по этапам и смысловые NOTE):**
    ```bash
    python .agents/skills/hypno-builder/scripts/render_gemini_tts.py sessions/<slug>/tts_manifest.json --dry-run
    ```
 
-3. **Озвучка в WAV через Gemini 3.8 Flash TTS:**
+4. **Озвучка в WAV через Gemini 3.8 Flash TTS:**
    Требуется `pip install "google-genai>=2.25.0"` и переменная окружения `GEMINI_API_KEY`.
    ```bash
    # Посмотреть доступные русские голоса (ru-RU):
