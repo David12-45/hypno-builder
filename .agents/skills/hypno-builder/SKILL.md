@@ -45,6 +45,7 @@ description: >-
 * Независимая библиотека мировых притч и метафор (ACT, Эриксон, Пезешкиан, дзен, даосизм, суфизм — отдельно от Uncommon Knowledge) → [world-metaphors-library.md](./references/world-metaphors-library.md)
 * Научно-клиническая база и доказанные сенсорные образы (мета-анализы, фМРТ, РКИ по боли, сну, тревоге, ПТСР, СРК) → [clinical-evidence-guide.md](./references/clinical-evidence-guide.md)
 * Методы Билла О’Хэнлона и Майкла Япко (инклюзивный гипноз, исключения, расщепление симптома, стратегии различения, компартментализация, локус контроля и позитивное ожидание — отдельно от Uncommon Knowledge) → [solution-and-discrimination-methods.md](./references/solution-and-discrimination-methods.md)
+* Протоколы обучения социальным навыкам (КПТ Кларка–Уэллса, скрытое моделирование Бандуры, DBT GIVE/DEAR MAN/FAST, ассертивный «Туман», ACT, CFT и 3 позиции восприятия — отдельно от Uncommon Knowledge) → [social-skills-protocols.md](./references/social-skills-protocols.md)
 * Русский эриксоновский язык и ритм → [ericksonian-language.md](./references/ericksonian-language.md)
 
 **Порядок написания `script.md`:**
