@@ -1,0 +1,31 @@
+# HypnoBuilder
+
+> Модульный конструктор терапевтических сеансов гипноза на русском языке (Human Givens, Uncommon Knowledge, Билл О’Хэнлон, Майкл Япко, КПТ/DBT/ACT/CFT, мировые притчи) с подготовкой и озвучкой через Gemini 3.8 Flash TTS.
+
+## Быстрый старт для любого ИИ-агента
+- [AGENT_PROMPT.md (компактная полная инструкция в 1 файле — начните отсюда)](https://raw.githubusercontent.com/David12-45/hypno-builder/main/AGENT_PROMPT.md): самодостаточный алгоритм создания сеанса для веб-чатов (ChatGPT, Claude, Gemini, Perplexity) и кодинг-агентов.
+- [llms-full.txt (вся база знаний в 1 файле)](https://raw.githubusercontent.com/David12-45/hypno-builder/main/llms-full.txt): полная конкатенация всех 15 справочников для загрузки в Custom GPT / Claude Project / Gemini Gem.
+- [AGENTS.md (инструкция для кодинг-агентов)](https://raw.githubusercontent.com/David12-45/hypno-builder/main/AGENTS.md): правила работы в репозитории для Codex, Antigravity, Cursor, Claude Code, Copilot.
+
+## Ядро алгоритма и стиля
+- [Главный алгоритм (SKILL.md)](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/SKILL.md)
+- [Шаг 0.5: Протокол изучения темы в интернете](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/references/topic-research-protocol.md)
+- [Маршрутизатор техник, лимиты и бюджет слов](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/references/session-router.md)
+- [Эталон одобренного стиля и ритма](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/references/style-reference.md)
+- [Русский эриксоновский язык и фонетика под TTS](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/references/ericksonian-language.md)
+- [Шаблон диагностического брифа (Шаг 0)](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/resources/session-brief-template.md)
+
+## Профильные клинические справочники (подгружать по маршруту)
+- [Красные линии безопасности и спецификация Gemini 3.8 TTS](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/references/safety-and-tts-rules.md)
+- [Научный фундамент: Human Givens (APET, 9 потребностей, RIGAAR, REM)](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/references/human-givens-apet.md)
+- [Конструктор Пре-тока, тематические индукции, углубление и ресурс](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/references/inductions-and-deepeners.md)
+- [Матрица модулей ядра (Rewind, критик, белый туман, прогрессия, выход/сон)](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/references/core-techniques-matrix.md)
+- [Плейбук рефрейминга Uncommon Knowledge (метод веерного посева, эмоциональный клей)](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/references/reframing-playbook.md)
+- [Независимая библиотека мировых притч (ACT, Эриксон, Пезешкиан, дзен, суфизм)](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/references/world-metaphors-library.md)
+- [Клиническая доказательная база (мета-анализы, фМРТ, РКИ, сенсорные протоколы)](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/references/clinical-evidence-guide.md)
+- [Методы Билла О’Хэнлона и Майкла Япко (исключения, расщепление, различение, компартментализация)](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/references/solution-and-discrimination-methods.md)
+- [Протоколы обучения социальным навыкам (КПТ Кларка–Уэллса, DBT, ACT, CFT, ассертивность)](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/references/social-skills-protocols.md)
+
+## Скрипты автоматизации и синтеза речи
+- [Конвертер script.md → tts_manifest.json + список скрытых команд](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/scripts/build_manifest.py)
+- [Валидатор манифеста (--dry-run) и рендерер 24 kHz WAV через Gemini 3.8 TTS](https://raw.githubusercontent.com/David12-45/hypno-builder/main/.agents/skills/hypno-builder/scripts/render_gemini_tts.py)
